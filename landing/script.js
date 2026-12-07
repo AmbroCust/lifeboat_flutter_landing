@@ -1,3 +1,5 @@
+
+
 // BOARDGAMEGEEK API
 const BGG_GAME_ID = '4174'; 
 const BGG_URL = `https://corsproxy.io/?${encodeURIComponent(`https://boardgamegeek.com/xmlapi/boardgame/${BGG_GAME_ID}`)}`;
@@ -103,9 +105,84 @@ async function fetchMarineWeather() {
     }
 }
 
+// 3. Supabase
+
+const SUPABASE_URL = 'https://kpnhrgeoqxpzlwihieoi.supabase.co';
+const API_KEY = 'sb_publishable_Xs73mu7U6X11eJEe_SB1tg_GlXmHayr';
+const TABLE_NAME = 'player_statistics';
+
+const api = axios.create({
+    baseURL: `${SUPABASE_URL}/rest/v1/`,
+    headers: {
+        'apikey': API_KEY,
+        'Authorization': `Bearer ${API_KEY}`,
+        'Accept': 'application/json'
+    }
+});
+
+
+
+function fetchPlayers() {
+    const tableWrapper = document.getElementById('table_wrapper');
+    const tbodyEl = document.getElementById('table_body');
+    const statusEl = document.getElementById('status');
+
+    statusEl.innerText = "Загрузка данных из судового журнала...";
+    statusEl.className = "status info";
+    statusEl.style.display = 'block';
+    if (tableWrapper) tableWrapper.style.display = 'none';
+
+    api.get(TABLE_NAME, {
+        params: {
+            select: '*',
+            order: 'games_count.desc'
+        }
+    })
+    .then(function (response) {
+        const players = response.data;
+        console.log("Данные игроков получены:", players);
+        
+        if (!players || players.length === 0) {
+            statusEl.innerText = "Записей в судовом журнале пока нет.";
+            statusEl.className = "status warning";
+            return;
+        }
+
+        tbodyEl.innerHTML = '';
+        players.forEach(player => {
+            const tr = document.createElement('tr');
+            
+            const id = player.id ?? '—';
+            const nickname = player.nickname ?? 'Неизвестный';
+            const games = player.games_count ?? 0;
+            const win = player.win_count ?? 0;
+            const avgTime = player.average_win_time ? `${player.average_win_time} мин` : '—';
+            
+            tr.innerHTML = `
+                <td>${id}</td>
+                <td><strong style="color: var(--white);">${nickname}</strong></td>
+                <td>${games}</td>
+                <td>${win}</td>
+                <td>${avgTime}</td>
+            `;
+            tbodyEl.appendChild(tr);
+        });
+
+        statusEl.style.display = 'none';
+        tableWrapper.style.display = 'block';
+    })
+    .catch(function(error) {
+        console.error('Supabase:', error.response?.data || error.message);
+        statusEl.innerText = "Не удалось загрузить данные";
+        statusEl.className = "status err";
+    });
+}
+
+
 document.addEventListener('DOMContentLoaded', () => {
     fetchBGGStats();
     fetchMarineWeather();
+    fetchPlayers();
     
     document.getElementById('refresh').addEventListener('click', fetchMarineWeather);
 });
