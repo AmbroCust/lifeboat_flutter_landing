@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Список студентов — Supabase + Axios</title>
+  
+  <!-- Подключаем Axios через CDN -->
+  <script src="axios.min.js"></script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f8;
+      color: #333;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      color: #1f2937;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    /* Форма добавления и редактирования */
+    .form-box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .form-box input {
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .form-box button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+      background-color: #10b981;
+    }
+
+    .form-box button:hover {
+      background-color: #059669;
+    }
+
+    .form-box button.cancel-btn {
+      background-color: #6b7280;
+      display: none;
+    }
+
+    .status {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .loading { background-color: #e0f2fe; color: #0369a1; }
+    .error { background-color: #fee2e2; color: #b91c1c; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      background-color: #f9fafb;
+      font-weight: 600;
+      color: #374151;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    tr:hover {
+      background-color: #f9fafb;
+    }
+
+    .edit-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .edit-btn:hover {
+      background-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Таблица: students</h1>
+
+  <!-- Форма для добавления и редактирования -->
+  <form id="student-form" class="form-box">
+    <input type="hidden" id="edit-id">
+    <input type="text" id="name" placeholder="Имя (name)" required>
+    <input type="number" id="age" placeholder="Возраст (age)">
+    <input type="number" id="grroup" placeholder="Группа (grroup)">
+    <button type="submit" id="submit-btn">Добавить</button>
+    <button type="button" id="cancel-btn" class="cancel-btn" onclick="cancelEdit()">Отмена</button>
+  </form>
+  
+  <!-- Блок для отображения загрузки или ошибок -->
+  <div id="status" class="status loading">Загрузка данных...</div>
+
+  <!-- Таблица для вывода данных -->
+  <table id="data-table" style="display: none;">
+    <thead>
+      <tr>
+        <th>id</th>
+        <th>created_at</th>
+        <th>name</th>
+        <th>age</th>
+        <th>grroup</th>
+        <th>Действия</th>
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+  </table>
+
+  <script>
+    // 1. Настройки подключения к Supabase
+    const SUPABASE_URL = 'https://oykczkcdpqjmhwyoowmc.supabase.co';
+    const API_KEY = 'sb_publishable_064pvaSjOQ1nXWxerD_i8g_-5VdmbuR';
+    const TABLE_NAME = 'students';
+
+    // Создаём настроенный экземпляр axios, чтобы не дублировать URL и заголовки
+    const api = axios.create({
+      baseURL: `${SUPABASE_URL}/rest/v1/`,
+      headers: {
+        'apikey': API_KEY,
+        'Authorization': `Bearer ${API_KEY}`
+      }
+    });
+
+    const statusEl = document.getElementById('status');
+    const tableEl = document.getElementById('data-table');
+    const tbodyEl = document.getElementById('table-body');
+    const formEl = document.getElementById('student-form');
+
+    // 2. Функция ВЫВОДА данных (GET)
+    function fetchStudents() {
+      api.get(TABLE_NAME, {
+        params: {
+          select: '*',
+          order: 'id.asc'
+        }
+      })
+      .then(function (response) {
+        const students = response.data;
+        tbodyEl.innerHTML = '';
+
+        if (!students || students.length === 0) {
+          statusEl.textContent = 'Таблица пуста или доступ закрыт политиками RLS.';
+          statusEl.className = 'status error';
+          statusEl.style.display = 'block';
+          tableEl.style.display = 'none';
+          return;
+        }
+
+        students.forEach(function (student) {
+          const row = document.createElement('tr');
+          
+          row.innerHTML = `
+            <td>${student.id}</td>
+            <td>${new Date(student.created_at).toLocaleString('ru-RU')}</td>
+            <td>${student.name !== null ? student.name : '—'}</td>
+            <td>${student.age !== null ? student.age : '—'}</td>
+            <td>${student.grroup !== null ? student.grroup : '—'}</td>
+            <td>
+              <button class="edit-btn" onclick='startEdit(${JSON.stringify(student)})'>Изменить</button>
+            </td>
+          `;
+          tbodyEl.appendChild(row);
+        });
+
+        statusEl.style.display = 'none';
+        tableEl.style.display = 'table';
+      })
+      .catch(showError);
+    }
+
+    // 3. Функция ДОБАВЛЕНИЯ (POST) и ИЗМЕНЕНИЯ (PATCH)
+    formEl.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      const editId = document.getElementById('edit-id').value;
+      const nameVal = document.getElementById('name').value;
+      const ageVal = document.getElementById('age').value;
+      const grroupVal = document.getElementById('grroup').value;
+
+      // Формируем объект с учетом nullable-полей вашей таблицы
+      const studentData = {
+        name: nameVal || null,
+        age: ageVal !== '' ? parseInt(ageVal, 10) : null,
+        grroup: grroupVal !== '' ? parseInt(grroupVal, 10) : null
+      };
+
+      if (editId) {
+        // Изменение существующей записи (PATCH)
+        api.patch(`${TABLE_NAME}?id=eq.${editId}`, studentData)
+          .then(function () {
+            cancelEdit();
+            fetchStudents();
+          })
+          .catch(showError);
+      } else {
+        // Добавление новой записи (POST)
+        api.post(TABLE_NAME, studentData)
+          .then(function () {
+            formEl.reset();
+            fetchStudents();
+          })
+          .catch(showError);
+      }
+    });
+
+    // Подготовка формы для редактирования
+    function startEdit(student) {
+      document.getElementById('edit-id').value = student.id;
+      document.getElementById('name').value = student.name || '';
+      document.getElementById('age').value = student.age !== null ? student.age : '';
+      document.getElementById('grroup').value = student.grroup !== null ? student.grroup : '';
+
+      document.getElementById('submit-btn').textContent = 'Сохранить (ID: ' + student.id + ')';
+      document.getElementById('cancel-btn').style.display = 'inline-block';
+    }
+
+    // Выход из режима редактирования
+    function cancelEdit() {
+      formEl.reset();
+      document.getElementById('edit-id').value = '';
+      document.getElementById('submit-btn').textContent = 'Добавить';
+      document.getElementById('cancel-btn').style.display = 'none';
+    }
+
+    // Вывод ошибок
+    function showError(error) {
+      console.error('Ошибка:', error);
+      const message = error.response && error.response.data && error.response.data.message 
+        ? error.response.data.message 
+        : error.message;
+      statusEl.textContent = 'Ошибка: ' + message;
+      statusEl.className = 'status error';
+      statusEl.style.display = 'block';
+    }
+
+    // Запускаем загрузку при открытии страницы
+    fetchStudents();
+  </script>
+
+</body>
+</html>
