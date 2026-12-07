@@ -6,6 +6,10 @@
   <title>Заголовок страницы</title>
 
   <link rel="stylesheet" href="style.css">
+  <!-- <script src="https://jsdelivr.net"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+   -->
+  <script src="axios.min.js"></script>
 </head>
 <body>
     <header class="header_section">
@@ -213,6 +217,31 @@
                     </button>
                     <p class="status" id="sea-status">Ожидание данных с метеостанции...</p>
                     </div>
+                </div>
+            </div>
+        </section>
+        <section class="players_data_section">
+            <div class="container">
+                <p class="eyebrow">СУДОВОЙ ЖУРНАЛ</p>
+                <h2>Статистика выживших</h2>
+                
+                <div id="status" class="status loading">Загрузка данных из судового журнала...</div>
+                
+                <div class="table-wrapper" id="table_wrapper" style="display: none;">
+                    <table id="data_table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Игрок</th>
+                                <th>Игр</th>
+                                <th>Побед</th>
+                                <th>Среднее время</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table_body">
+                            
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </section>
