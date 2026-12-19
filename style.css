@@ -583,3 +583,104 @@ a {
         font-size: 0.85rem;
     }
 }
+
+
+
+
+
+
+
+
+.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    transition: color 0.2s ease;
+}
+
+.sortable:hover {
+    color: var(--accent-color, #fff);
+}
+
+
+/* === АНИМАЦИИ ДЛЯ TransitionGroup === */
+.list-move {
+    transition: transform 0.6s cubic-bezier(0.55, 0, 0.1, 1);
+}
+
+
+
+/* Контейнер навигации */
+.dot-navigation {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1000;
+    
+    /* Стеклянный эффект */
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+/* Сами точки */
+.nav-dot {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 0;
+}
+
+/* Активная точка */
+.nav-dot.active {
+    background: #ffffff; /* Или ваш акцентный цвет, например #4ade80 */
+    transform: scale(1.4);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+}
+
+/* Эффект при наведении на неактивную точку */
+.nav-dot:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.7);
+    transform: scale(1.2);
+}
+
+/* Тултип (подсказка с названием секции) */
+.tooltip {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%) translateX(10px);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+}
+
+.nav-dot:hover .tooltip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+/* Плавный скролл для всей страницы (резервный вариант) */
+html {
+    scroll-behavior: smooth;
+}
