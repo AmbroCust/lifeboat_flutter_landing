@@ -228,7 +228,7 @@
                             </tr>
                         </thead>
 
-                        <transition-group name="list" tag="tbody">
+                        <tbody is="vue:transition-group" name="list" tag="tbody">
                             <tr v-for="row in rows" :key="row.id">
                                 <td>{{ row.id }}</td>
                                 <td><strong style="color: var(--white);">{{ row.nickname }}</strong></td>
