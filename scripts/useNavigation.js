@@ -10,7 +10,6 @@ export function useNavigation() {
     {id: 'players',label: 'lorem ipsum'},
   ]);
   const activeSection = ref('hero');
-  // scrollToSection, observer, onMounted/onUnmounted — ваш код отсюда
 //   const hero = ref(null);
 //   const about = ref(null);
 //   const team = ref(null);
