@@ -30,5 +30,40 @@ export function useNavigation() {
     activeSection.value = section_id;
     sectionRefs[section_id].value.scrollIntoView({ behavior: 'smooth' });
   }
+
+  let observer = null;
+
+  onMounted(() => {
+    observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const foundId = Object.keys(sectionRefs).find(
+                        (key) => sectionRefs[key].value === entry.target
+                    );
+                    if (foundId) {
+                        activeSection.value = foundId;
+                    }
+                }
+            })
+        },
+        {
+            rootMargin: '-45% 0px -45% 0px'
+        }
+    );
+
+    Object.values(sectionRefs).forEach((elRef) => {
+        if (elRef.value) {
+            observer.observe(elRef.value);
+        }
+    });
+  });
+
+  onUnmounted(() => {
+    if (observer) {
+      observer.disconnect();
+    }
+  });
+
   return { sections, activeSection, scrollToSection, sectionRefs};
 }
