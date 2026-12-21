@@ -2,12 +2,12 @@ const { ref, onMounted, onUnmounted, useTemplateRef } = Vue;
 
 export function useNavigation() {
   const sections = ref([
-    {id: 'hero',label: 'lorem ipsum'},
-    {id: 'about',label: 'lorem ipsum'},
-    {id: 'team',label: 'lorem ipsum'},
-    {id: 'bggeek',label: 'lorem ipsum'},
-    {id: 'meteo',label: 'lorem ipsum'},
-    {id: 'players',label: 'lorem ipsum'},
+    {id: 'hero',label: 'Все за борт!'},
+    {id: 'about',label: 'О проекте'},
+    {id: 'team',label: 'Ваша команда'},
+    {id: 'bggeek',label: 'Board Game Geek'},
+    {id: 'meteo',label: 'Сводка с моря'},
+    {id: 'players',label: 'Статистика выживших'},
   ]);
   const activeSection = ref('hero');
 //   const hero = ref(null);
